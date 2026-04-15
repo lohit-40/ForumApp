@@ -1,0 +1,36 @@
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-lg">
+            <div class="card-header bg-primary text-white text-center">
+                <h3 class="font-weight-light my-2">Create Account</h3>
+            </div>
+            <div class="card-body">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">@ViewBag.Error</div>
+                }
+                <form method="post" action="/Account/Register">
+                    <div class="form-floating mb-3">
+                        <input class="form-control" id="inputUsername" name="username" type="text" placeholder="Username" required />
+                        <label for="inputUsername">Username</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input class="form-control" id="inputEmail" name="email" type="email" placeholder="name@example.com" required />
+                        <label for="inputEmail">Email address</label>
+                    </div>
+                    <div class="form-floating mb-3">
+                        <input class="form-control" id="inputPassword" name="password" type="password" placeholder="Create a password" required />
+                        <label for="inputPassword">Password</label>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between mt-4 mb-0">
+                        <a class="small" href="/Account/Login">Have an account? Go to login</a>
+                        <button class="btn btn-primary" type="submit">Create Account</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

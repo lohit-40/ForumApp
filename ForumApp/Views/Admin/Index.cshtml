@@ -1,0 +1,113 @@
+@model IEnumerable<ForumApp.Models.User>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var currentUserId = (int)ViewBag.CurrentUserId;
+    var topics = (IEnumerable<ForumApp.Models.Topic>)ViewBag.Topics;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Admin Dashboard</h2>
+</div>
+
+<ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#users" type="button" role="tab" aria-controls="users" aria-selected="true">Manage Users</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="topics-tab" data-bs-toggle="tab" data-bs-target="#topics" type="button" role="tab" aria-controls="topics" aria-selected="false">Manage Topics</button>
+  </li>
+</ul>
+
+<div class="tab-content" id="adminTabsContent">
+    <!-- USERS TAB -->
+    <div class="tab-pane fade show active" id="users" role="tabpanel" aria-labelledby="users-tab">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Topics</th>
+                                <th>Replies</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">@user.Username</div>
+                                        <div class="small text-muted">@user.Email</div>
+                                    </td>
+                                    <td><span class="badge @(user.Role == "Admin" ? "bg-danger" : "bg-primary")">@user.Role</span></td>
+                                    <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>@user.Topics.Count</td>
+                                    <td>@user.Replies.Count</td>
+                                    <td>
+                                        @if (user.Id != currentUserId)
+                                        {
+                                            <form method="post" action="/Admin/DeleteUser" class="d-inline" onsubmit="return confirm('WARNING: This will delete the user, their topics, and ALL replies. Continue?');">
+                                                <input type="hidden" name="id" value="@user.Id" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete User</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Current Admin</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TOPICS TAB -->
+    <div class="tab-pane fade" id="topics" role="tabpanel" aria-labelledby="topics-tab">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Topic Title</th>
+                                <th>Author</th>
+                                <th>Created</th>
+                                <th>Replies</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var topic in topics)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-truncate" style="max-width: 300px;">
+                                            <a asp-controller="Topic" asp-action="Details" asp-route-id="@topic.Id" class="text-decoration-none">@topic.Title</a>
+                                        </div>
+                                    </td>
+                                    <td>@topic.User?.Username</td>
+                                    <td>@topic.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>@topic.Replies.Count</td>
+                                    <td>
+                                        <form method="post" action="/Admin/DeleteTopic" class="d-inline" onsubmit="return confirm('WARNING: This will securely delete the topic and ALL its replies. Continue?');">
+                                            <input type="hidden" name="id" value="@topic.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete Topic</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

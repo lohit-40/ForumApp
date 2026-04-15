@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ForumApp</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ForumApp.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-premium mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">ForumApp</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Discussions</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Profile" asp-action="Index">Hello, @User.Identity.Name!</a>
+                            </li>
+                            @if (User.HasClaim(c => c.Type == System.Security.Claims.ClaimTypes.Role && c.Value == "Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-danger" asp-controller="Admin" asp-action="Index">Admin</a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Logout">Logout</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container" style="min-height: 80vh;">
+        <div id="author-credit-container" class="text-center mt-3 mb-3">
+            <marquee behavior="scroll" direction="left" class="text-muted fw-bold" style="font-size: 1.2rem;">
+                made by lohit mishra ❤️
+            </marquee>
+        </div>
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-premium text-center mt-5">
+        <div class="container">
+            &copy; 2026 - ForumApp Online Discussion Forum
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        (function() {
+            function enforceCredit() {
+                var containerId = 'author-credit-container';
+                var container = document.getElementById(containerId);
+                var expectedHtml = '<marquee behavior="scroll" direction="left" class="text-muted fw-bold" style="font-size: 1.2rem;">\n                made by lohit mishra ❤️\n            </marquee>';
+                
+                if (!container) {
+                    container = document.createElement('div');
+                    container.id = containerId;
+                    container.className = 'text-center mt-3 mb-3';
+                    container.innerHTML = expectedHtml;
+                    var mainContainer = document.querySelector('main').parentElement;
+                    if (mainContainer) {
+                        mainContainer.insertBefore(container, mainContainer.firstChild);
+                    } else {
+                        document.body.prepend(container);
+                    }
+                } else {
+                    var currentHtml = container.innerHTML.trim().replace(/\s+/g, ' ');
+                    var targetHtml = expectedHtml.trim().replace(/\s+/g, ' ');
+                    
+                    if (container.style.display === 'none' || 
+                        container.style.visibility === 'hidden' || 
+                        container.style.opacity === '0' ||
+                        currentHtml !== targetHtml) {
+                        
+                        container.innerHTML = expectedHtml;
+                        container.style.display = 'block';
+                        container.style.visibility = 'visible';
+                        container.style.opacity = '1';
+                    }
+                }
+            }
+            
+            // Check every second
+            setInterval(enforceCredit, 1000);
+            
+            // Observe DOM changes
+            var observer = new MutationObserver(enforceCredit);
+            observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
